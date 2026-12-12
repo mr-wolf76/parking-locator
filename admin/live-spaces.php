@@ -1,16 +1,8 @@
 <?php
-/**
- * Admin Real-Time Parking Spaces Monitor & Gate Simulator
- * Project: Parking Information and Locator System (Kathmandu)
- * 
- * Allows parking operators, attendants, and evaluators to monitor live occupancy,
- * manually record vehicle entries/exits, and simulate IoT gate sensors.
- */
-
 $adminTitle = "Real-Time Parking Spaces Monitor";
 require_once __DIR__ . '/admin_header.php';
 
-$facilities = getAllParkingForAdmin();
+$facilities = function_exists('getAllParkingForAdmin') ? getAllParkingForAdmin() : (function_exists('getAllParkingAdmin') ? getAllParkingAdmin() : []);
 ?>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
@@ -19,32 +11,28 @@ $facilities = getAllParkingForAdmin();
             <i class="bi bi-broadcast text-success me-2"></i>Real-Time Parking Spaces Monitor
         </h4>
         <div class="text-muted small">
-            Live gate occupancy tracking across all registered Kathmandu parking locations.
+            Central live oversight tracking vehicle check-ins and check-outs across Kathmandu.
         </div>
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2">
-        <button type="button" class="btn btn-outline-success" id="btn-simulate-once">
-            <i class="bi bi-shuffle me-1"></i> Simulate 1 Gate Event
-        </button>
-        <button type="button" class="btn btn-success" id="btn-simulate-auto">
-            <i class="bi bi-play-circle-fill me-1"></i> <span id="auto-sim-text">Start Auto-Traffic Simulation</span>
-        </button>
-        <a href="<?php echo $baseUrl; ?>/find-parking.php" target="_blank" class="btn btn-outline-primary" title="Open public view in a new tab">
-            <i class="bi bi-box-arrow-up-right me-1"></i> View Public Map
+        <a href="<?php echo $baseUrl; ?>/operator/login.php" target="_blank" class="btn btn-primary btn-sm px-3 shadow-xs">
+            <i class="bi bi-shield-check me-1"></i> Gate Operator Terminals
+        </a>
+        <a href="<?php echo $baseUrl; ?>/find-parking.php" target="_blank" class="btn btn-outline-secondary btn-sm px-3" title="Open public view in a new tab">
+            <i class="bi bi-box-arrow-up-right me-1"></i> Public Map View
         </a>
     </div>
 </div>
 
-<!-- Teacher Viva Explanation Notice -->
-<div class="alert alert-info alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert">
-    <i class="bi bi-info-circle-fill fs-5"></i>
-    <div class="small">
-        <strong>Academic Demonstration Feature:</strong> This page acts as the central IoT sensor and gate attendant hub. You can click <strong>"Simulate 1 Gate Event"</strong> or record vehicle entries/exits manually. Notice how space counts and occupancy bars update here and on the public map simultaneously via AJAX polling.
+<div class="alert alert-light border border-primary-subtle d-flex align-items-center gap-3 mb-4 p-3 shadow-xs rounded-3" role="alert">
+    <div class="stat-icon-wrapper bg-primary-subtle text-primary shrink-0" style="width: 42px; height: 42px; font-size: 1.25rem;">
+        <i class="bi bi-shield-lock-fill"></i>
     </div>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    <div class="small text-secondary">
+        <strong class="text-dark">Production Architecture Active:</strong> Each parking facility has its own unique gate operator login credentials. Attendants record vehicle entries and exits at physical gates, which automatically stream in real-time to this central monitor and the public visitor map.
+    </div>
 </div>
 
-<!-- City Overview Stat Counters -->
 <div class="row g-3 mb-4" id="city-overview-counters">
     <div class="col-sm-6 col-xl-3">
         <div class="stat-card">
@@ -80,7 +68,7 @@ $facilities = getAllParkingForAdmin();
                 <div>
                     <div class="text-muted small mb-1">Occupied Spaces</div>
                     <div class="h3 fw-bold text-danger mb-0" id="stat-occupied-spaces">--</div>
-                    <div class="text-muted small mt-1">Currently parked</div>
+                    <div class="text-muted small mt-1">Currently parked inside</div>
                 </div>
                 <div class="stat-icon-wrapper bg-danger-subtle text-danger">
                     <i class="bi bi-car-front-fill"></i>
@@ -104,7 +92,6 @@ $facilities = getAllParkingForAdmin();
     </div>
 </div>
 
-<!-- Facilities Real-Time Grid -->
 <div class="row g-3 mb-4" id="realtime-facilities-grid">
     <?php foreach ($facilities as $facility): ?>
         <?php $live = formatRealtimeSpacesData($facility); ?>
@@ -122,7 +109,6 @@ $facilities = getAllParkingForAdmin();
                     </span>
                 </div>
 
-                <!-- Occupancy Bar -->
                 <div class="my-2">
                     <div class="d-flex justify-content-between small mb-1">
                         <span class="text-muted">Free Spaces</span>
@@ -131,16 +117,15 @@ $facilities = getAllParkingForAdmin();
                         </span>
                     </div>
                     <div class="progress" style="height: 8px;">
-                        <div class="progress-bar <?php echo ($live['status_level'] === 'full' ? 'bg-danger' : ($live['status_level'] === 'limited' ? 'bg-warning' : 'bg-success')); ?>" 
+                        <div class="progress-bar <?php echo ($live['status_level'] === 'full' ? 'bg-danger' : ($live['status_level'] === 'limited' ? 'bg-warning' : 'bg-success')); ?>"
                              id="admin-progress-<?php echo $facility['id']; ?>"
-                             role="progressbar" 
-                             style="width: <?php echo $live['occupancy_percent']; ?>%;" 
+                             role="progressbar"
+                             style="width: <?php echo $live['occupancy_percent']; ?>%;"
                              aria-valuenow="<?php echo $live['occupancy_percent']; ?>" aria-valuemin="0" aria-valuemax="100">
                         </div>
                     </div>
                 </div>
 
-                <!-- Sub-capacities -->
                 <div class="row g-1 text-center small text-muted my-2 p-1 bg-light rounded border">
                     <div class="col-6 border-end">
                         <i class="bi bi-bicycle me-1"></i>Bike: <strong class="text-dark" id="admin-bike-<?php echo $facility['id']; ?>"><?php echo $live['available_bike']; ?></strong>/<?php echo $live['capacity_bike']; ?>
@@ -150,48 +135,30 @@ $facilities = getAllParkingForAdmin();
                     </div>
                 </div>
 
-                <!-- Gate Action Buttons -->
-                <div class="pt-2 border-top mt-auto">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="text-muted small" style="font-size: 0.72rem;">Gate Actions:</span>
-                        <span class="text-muted small" style="font-size: 0.72rem;" id="admin-updated-<?php echo $facility['id']; ?>"><?php echo date('H:i:s', strtotime($live['last_updated'])); ?></span>
+                <div class="pt-2 border-top mt-auto d-flex justify-content-between align-items-center">
+                    <div class="small text-muted" style="font-size: 0.72rem;">
+                        <i class="bi bi-clock me-1"></i>Updated: <span id="admin-updated-<?php echo $facility['id']; ?>"><?php echo date('H:i:s', strtotime($live['last_updated'])); ?></span>
                     </div>
-                    <div class="d-flex gap-1">
-                        <button type="button" class="btn btn-sm btn-outline-success flex-fill py-1 btn-gate-action" 
-                                data-id="<?php echo $facility['id']; ?>" data-type="bike" data-direction="exit" title="Bike leaves facility (+1 free spot)">
-                            <i class="bi bi-plus-lg"></i> Bike Free
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger flex-fill py-1 btn-gate-action" 
-                                data-id="<?php echo $facility['id']; ?>" data-type="bike" data-direction="entry" title="Bike enters facility (-1 free spot)">
-                            <i class="bi bi-dash-lg"></i> Bike Park
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-primary flex-fill py-1 btn-gate-action" 
-                                data-id="<?php echo $facility['id']; ?>" data-type="car" data-direction="exit" title="Car leaves facility (+1 free spot)">
-                            <i class="bi bi-plus-lg"></i> Car Free
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-warning flex-fill py-1 btn-gate-action" 
-                                data-id="<?php echo $facility['id']; ?>" data-type="car" data-direction="entry" title="Car enters facility (-1 free spot)">
-                            <i class="bi bi-dash-lg"></i> Car Park
-                        </button>
-                    </div>
+                    <a href="<?php echo $baseUrl; ?>/operator/login.php" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2.5" style="font-size: 0.75rem;">
+                        <i class="bi bi-door-open me-1"></i> Gate Terminal
+                    </a>
                 </div>
             </div>
         </div>
     <?php endforeach; ?>
 </div>
 
-<!-- Live Simulation Event Logs Box -->
 <div class="card border rounded-3 bg-white p-3 shadow-xs">
     <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
         <div class="fw-bold text-dark d-flex align-items-center gap-2">
-            <i class="bi bi-terminal text-primary"></i> Live Gate Sensor Event Logs
+            <i class="bi bi-terminal text-primary"></i> Live Gate Terminal Audit Stream (Production Logs)
         </div>
         <button type="button" class="btn btn-sm btn-light border py-0 px-2" id="btn-clear-logs">
             Clear Logs
         </button>
     </div>
-    <div id="simulation-logs-container" class="font-monospace small bg-dark text-light p-3 rounded" style="height: 180px; overflow-y: auto; font-size: 0.8rem;">
-        <div class="text-success">[System Ready] IoT Gate Sensors listening across Kathmandu facilities. Polling initialized.</div>
+    <div id="simulation-logs-container" class="font-monospace small bg-dark text-light p-3 rounded" style="height: 200px; overflow-y: auto; font-size: 0.8rem;">
+        <div class="text-success">[System Ready] Gate operator streaming active. Listening for vehicle check-ins and exits across Kathmandu.</div>
     </div>
 </div>
 
@@ -200,17 +167,16 @@ window.appBaseUrl = <?php echo json_encode($baseUrl); ?>;
 
 document.addEventListener('DOMContentLoaded', function() {
     var logsContainer = document.getElementById('simulation-logs-container');
-    var autoSimInterval = null;
+    var previousLoggedIds = new Set();
 
-    function addLog(message, isSuccess) {
+    function addLogEntry(message, type) {
         if (!logsContainer) return;
         var entry = document.createElement('div');
-        entry.className = isSuccess ? 'text-info' : 'text-warning';
+        entry.className = (type === 'entry' ? 'text-info' : (type === 'exit' ? 'text-success' : 'text-warning'));
         entry.textContent = message;
         logsContainer.prepend(entry);
     }
 
-    // Update the city totals and cards based on incoming array
     function updateAdminGrid(facilities) {
         var totalCap = 0;
         var totalAvail = 0;
@@ -226,7 +192,6 @@ document.addEventListener('DOMContentLoaded', function() {
             var bikeEl = document.getElementById('admin-bike-' + id);
             var carEl = document.getElementById('admin-car-' + id);
             var updatedEl = document.getElementById('admin-updated-' + id);
-            var cardEl = document.getElementById('attendant-card-' + id);
 
             if (badgeEl) {
                 badgeEl.className = 'badge ' + item.badge_class;
@@ -247,7 +212,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
-        // Update top counter stats
         var totalOcc = totalCap - totalAvail;
         var occPct = totalCap > 0 ? Math.round((totalOcc / totalCap) * 100) : 0;
 
@@ -262,9 +226,8 @@ document.addEventListener('DOMContentLoaded', function() {
         if (statRate) statRate.textContent = occPct + '%';
     }
 
-    // Refresh data via live-spaces.php
     function refreshAdminSpaces() {
-        fetch(window.appBaseUrl + '/live-spaces.php')
+        fetch(window.appBaseUrl + '/live-spaces.php', { cache: 'no-store' })
             .then(function(res) { return res.json(); })
             .then(function(data) {
                 if (data && data.success && Array.isArray(data.facilities)) {
@@ -272,109 +235,32 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             })
             .catch(function(err) {});
-    }
 
-    // Initial load
-    refreshAdminSpaces();
-    // Poll every 5 seconds
-    setInterval(refreshAdminSpaces, 5000);
-
-    // Gate action buttons (+ / - entry / exit)
-    document.querySelectorAll('.btn-gate-action').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            var facId = this.getAttribute('data-id');
-            var vType = this.getAttribute('data-type');
-            var dir = this.getAttribute('data-direction');
-
-            btn.disabled = true;
-
-            fetch(window.appBaseUrl + '/live-spaces.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    action: 'adjust',
-                    facility_id: facId,
-                    vehicle_type: vType,
-                    direction: dir
-                })
-            })
+        fetch(window.appBaseUrl + '/live-spaces.php?logs=1&limit=10', { cache: 'no-store' })
             .then(function(res) { return res.json(); })
             .then(function(data) {
-                btn.disabled = false;
-                if (data.success && data.facility) {
-                    addLog(data.log || (data.message + ' at ' + data.facility.name), true);
-                    var card = document.getElementById('attendant-card-' + facId);
-                    if (card) {
-                        card.classList.add('pulse-update');
-                        setTimeout(function() { card.classList.remove('pulse-update'); }, 1400);
-                    }
-                    refreshAdminSpaces();
-                } else {
-                    addLog('Gate Action Error: ' + (data.error || 'Failed'), false);
-                }
-            })
-            .catch(function(err) {
-                btn.disabled = false;
-            });
-        });
-    });
+                if (data && data.success && Array.isArray(data.logs)) {
+                    data.logs.reverse().forEach(function(log) {
+                        if (!previousLoggedIds.has(log.id)) {
+                            previousLoggedIds.add(log.id);
+                            var timePart = log.created_at ? log.created_at.split(' ')[1] : '';
+                            var logMsg = '[' + timePart + '] [' + (log.facility_name || 'Gate') + '] ' + (log.note || 'Movement recorded') + ' (Available remaining: ' + log.available_after + ')';
+                            addLogEntry(logMsg, log.action_type);
 
-    // Simulate 1 random event
-    var btnSimOnce = document.getElementById('btn-simulate-once');
-    if (btnSimOnce) {
-        btnSimOnce.addEventListener('click', function() {
-            btnSimOnce.disabled = true;
-            fetch(window.appBaseUrl + '/live-spaces.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'simulate' })
-            })
-            .then(function(res) { return res.json(); })
-            .then(function(data) {
-                btnSimOnce.disabled = false;
-                if (data.success) {
-                    addLog(data.log, true);
-                    if (data.facility && data.facility.id) {
-                        var card = document.getElementById('attendant-card-' + data.facility.id);
-                        if (card) {
-                            card.classList.add('pulse-update');
-                            setTimeout(function() { card.classList.remove('pulse-update'); }, 1400);
+                            var card = document.getElementById('attendant-card-' + log.facility_id);
+                            if (card) {
+                                card.classList.add('pulse-update');
+                                setTimeout(function() { card.classList.remove('pulse-update'); }, 1400);
+                            }
                         }
-                    }
-                    refreshAdminSpaces();
+                    });
                 }
             })
-            .catch(function(err) {
-                btnSimOnce.disabled = false;
-            });
-        });
+            .catch(function(err) {});
     }
 
-    // Auto-simulation toggle
-    var btnSimAuto = document.getElementById('btn-simulate-auto');
-    var autoText = document.getElementById('auto-sim-text');
-    if (btnSimAuto) {
-        btnSimAuto.addEventListener('click', function() {
-            if (autoSimInterval) {
-                clearInterval(autoSimInterval);
-                autoSimInterval = null;
-                btnSimAuto.className = 'btn btn-success';
-                autoText.textContent = 'Start Auto-Traffic Simulation';
-                addLog('[Simulation Paused]', false);
-            } else {
-                btnSimAuto.className = 'btn btn-warning text-dark';
-                autoText.textContent = 'Pause Simulation (Running every 3s)';
-                addLog('[Auto-Traffic Simulation Started - Random vehicles entering and exiting]', true);
-                
-                // Fire immediately once
-                if (btnSimOnce) btnSimOnce.click();
-
-                autoSimInterval = setInterval(function() {
-                    if (btnSimOnce) btnSimOnce.click();
-                }, 3500);
-            }
-        });
-    }
+    refreshAdminSpaces();
+    setInterval(refreshAdminSpaces, 3500);
 
     var clearBtn = document.getElementById('btn-clear-logs');
     if (clearBtn) {

@@ -6,7 +6,7 @@ $baseUrl = getBaseUrl();
         <div class="row align-items-center gy-3">
             <div class="col-md-6 text-center text-md-start">
                 <div class="fw-semibold text-dark mb-1">Parking Information and Locator System</div>
-                <div class="text-muted small">Academic Summer Project — Bachelor of Information Management (BIM)</div>
+                <div class="text-muted small">Kathmandu Valley Urban Mobility &amp; Parking Information</div>
                 <div class="text-muted small">Kathmandu, Nepal</div>
             </div>
             <div class="col-md-6 text-center text-md-end">

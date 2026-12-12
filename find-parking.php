@@ -38,8 +38,8 @@ if ($destCoords) {
     unset($facility);
 }
 
-$pageTitle = !empty($destination) ? 
-    'Parking near ' . htmlspecialchars($destination) . ' | Parking Locator' : 
+$pageTitle = !empty($destination) ?
+    'Parking near ' . htmlspecialchars($destination) . ' | Parking Locator' :
     'Find Parking in Kathmandu | Parking Locator';
 
 require_once __DIR__ . '/includes/header.php';
@@ -130,7 +130,6 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             </div>
 
-            <!-- Real-time Live Status Bar -->
             <div class="d-flex align-items-center justify-content-between p-2 mb-3 bg-white border rounded-2 small shadow-xs">
                 <div class="d-flex align-items-center gap-2">
                     <span class="live-pulse-dot" id="live-indicator-dot"></span>
@@ -185,7 +184,7 @@ require_once __DIR__ . '/includes/header.php';
                                 'occupancy_percent' => $liveData['occupancy_percent']
                             ]), ENT_QUOTES, 'UTF-8');
                         ?>
-                        <div class="parking-card parking-card-item p-3 cursor-pointer" 
+                        <div class="parking-card parking-card-item p-3 cursor-pointer"
                              id="parking-card-<?php echo $facility['id']; ?>"
                              data-id="<?php echo $facility['id']; ?>"
                              data-payment="<?php echo htmlspecialchars($facility['payment_type']); ?>"
@@ -196,22 +195,22 @@ require_once __DIR__ . '/includes/header.php';
                              data-json="<?php echo $jsonAttr; ?>">
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div>
-                                    <div class="d-flex flex-wrap gap-1 align-items-center mb-1">
-                                        <?php if ($facility['payment_type'] === 'free'): ?>
-                                            <span class="badge badge-payment-free">Free Parking</span>
-                                        <?php else: ?>
-                                            <span class="badge badge-payment-paid">Paid</span>
-                                        <?php endif; ?>
-
-                                        <?php if ($facility['vehicle_type'] === 'car'): ?>
-                                            <span class="badge badge-vehicle"><i class="bi bi-car-front me-1"></i>Car</span>
-                                        <?php elseif ($facility['vehicle_type'] === 'motorcycle'): ?>
-                                            <span class="badge badge-vehicle"><i class="bi bi-bicycle me-1"></i>Bike</span>
-                                        <?php else: ?>
-                                            <span class="badge badge-vehicle"><i class="bi bi-car-front me-1"></i>Car &amp; Bike</span>
-                                        <?php endif; ?>
-
-                                        <span class="badge bg-light text-muted border"><?php echo htmlspecialchars($facility['area']); ?></span>
+                                    <div class="d-flex flex-wrap align-items-center gap-1.5 small mb-1">
+                                        <span class="fw-bold <?php echo ($facility['payment_type'] === 'free' ? 'text-success' : 'text-primary'); ?>">
+                                            <?php echo ($facility['payment_type'] === 'free' ? 'Free Parking' : 'Paid'); ?>
+                                        </span>
+                                        <span class="text-muted">·</span>
+                                        <span class="text-secondary fw-medium">
+                                            <?php if ($facility['vehicle_type'] === 'car'): ?>
+                                                <i class="bi bi-car-front me-1"></i>Car
+                                            <?php elseif ($facility['vehicle_type'] === 'motorcycle'): ?>
+                                                <i class="bi bi-bicycle me-1"></i>Bike
+                                            <?php else: ?>
+                                                <i class="bi bi-car-front me-1"></i>Car &amp; Bike
+                                            <?php endif; ?>
+                                        </span>
+                                        <span class="text-muted">·</span>
+                                        <span class="text-muted"><?php echo htmlspecialchars($facility['area']); ?></span>
                                     </div>
                                     <h6 class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($facility['name']); ?></h6>
                                     <div class="text-muted small">
@@ -219,20 +218,18 @@ require_once __DIR__ . '/includes/header.php';
                                     </div>
                                 </div>
                                 <div class="text-end ps-2">
-                                    <span class="badge <?php echo $liveData['badge_class']; ?> fs-7 live-space-badge" id="live-badge-<?php echo $facility['id']; ?>">
-                                        <i class="bi bi-broadcast me-1"></i><span class="badge-text"><?php echo $liveData['status_text']; ?></span>
-                                    </span>
+                                    <div class="d-inline-flex align-items-center gap-1.5 small fw-semibold <?php echo ($liveData['status_level'] === 'full' ? 'text-danger' : ($liveData['status_level'] === 'limited' ? 'text-warning' : 'text-success')); ?> live-space-badge" id="live-badge-<?php echo $facility['id']; ?>">
+                                        <span class="live-pulse-dot <?php echo ($liveData['status_level'] === 'full' ? 'dot-danger' : ($liveData['status_level'] === 'limited' ? 'dot-warning' : '')); ?>"></span>
+                                        <span class="badge-text"><?php echo $liveData['status_text']; ?></span>
+                                    </div>
                                     <?php if (!empty($facility['distance_formatted'])): ?>
-                                        <div class="mt-1">
-                                            <span class="badge bg-light text-primary border border-primary-subtle fs-7 fw-semibold">
-                                                <i class="bi bi-signpost-2 me-1"></i><?php echo htmlspecialchars($facility['distance_formatted']); ?>
-                                            </span>
+                                        <div class="mt-1 text-secondary small font-monospace">
+                                            <i class="bi bi-signpost-2 me-1"></i><?php echo htmlspecialchars($facility['distance_formatted']); ?>
                                         </div>
                                     <?php endif; ?>
                                 </div>
                             </div>
 
-                            <!-- Live Availability Progress Bar -->
                             <div class="p-2 my-2 rounded border bg-light live-space-box" id="live-space-box-<?php echo $facility['id']; ?>">
                                 <div class="d-flex justify-content-between align-items-center small mb-1">
                                     <span class="text-muted fw-medium d-flex align-items-center gap-1">
@@ -244,10 +241,10 @@ require_once __DIR__ . '/includes/header.php';
                                     </span>
                                 </div>
                                 <div class="progress" style="height: 6px;">
-                                    <div class="progress-bar <?php echo ($liveData['status_level'] === 'full' ? 'bg-danger' : ($liveData['status_level'] === 'limited' ? 'bg-warning' : 'bg-success')); ?>" 
+                                    <div class="progress-bar <?php echo ($liveData['status_level'] === 'full' ? 'bg-danger' : ($liveData['status_level'] === 'limited' ? 'bg-warning' : 'bg-success')); ?>"
                                          id="live-progress-<?php echo $facility['id']; ?>"
-                                         role="progressbar" 
-                                         style="width: <?php echo $liveData['occupancy_percent']; ?>%;" 
+                                         role="progressbar"
+                                         style="width: <?php echo $liveData['occupancy_percent']; ?>%;"
                                          aria-valuenow="<?php echo $liveData['occupancy_percent']; ?>" aria-valuemin="0" aria-valuemax="100">
                                     </div>
                                 </div>
@@ -301,6 +298,70 @@ document.addEventListener('DOMContentLoaded', function() {
     ?>
     var facilities = <?php echo json_encode(array_values($formattedFacilities)); ?>;
     initFinderMap(destData, facilities, window.appBaseUrl);
+
+    function updateFinderRealtimeSpaces() {
+        var syncText = document.getElementById('live-last-sync');
+        var dot = document.getElementById('live-indicator-dot');
+
+        fetch(window.appBaseUrl + '/live-spaces.php', { cache: 'no-store' })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data && data.success && data.facilities) {
+                    data.facilities.forEach(function(fac) {
+                        var badge = document.getElementById('live-badge-' + fac.id);
+                        if (badge) {
+                            badge.className = 'badge ' + fac.badge_class + ' fs-7 live-space-badge';
+                            var badgeText = badge.querySelector('.badge-text');
+                            if (badgeText) badgeText.textContent = fac.status_text;
+                        }
+
+                        var summary = document.getElementById('live-summary-' + fac.id);
+                        if (summary) {
+                            summary.innerHTML = '<span class="' + fac.text_color + ' fs-6">' + fac.available_spaces + '</span> / ' + fac.total_capacity + ' Free';
+                        }
+
+                        var prog = document.getElementById('live-progress-' + fac.id);
+                        if (prog) {
+                            prog.style.width = fac.occupancy_percent + '%';
+                            prog.className = 'progress-bar ' + ((fac.status_level === 'full') ? 'bg-danger' : ((fac.status_level === 'limited') ? 'bg-warning' : 'bg-success'));
+                            prog.setAttribute('aria-valuenow', fac.occupancy_percent);
+                        }
+
+                        var bikeEl = document.getElementById('live-bike-' + fac.id);
+                        if (bikeEl) bikeEl.textContent = fac.available_bike;
+
+                        var carEl = document.getElementById('live-car-' + fac.id);
+                        if (carEl) carEl.textContent = fac.available_car;
+
+                        var occEl = document.getElementById('live-occupancy-' + fac.id);
+                        if (occEl) occEl.textContent = fac.occupancy_percent + '%';
+                    });
+
+                    if (syncText) {
+                        var now = new Date();
+                        var timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                        syncText.textContent = 'Live synced ' + timeStr;
+                    }
+                }
+            })
+            .catch(function(err) {
+                console.warn('Real-time polling paused:', err);
+            });
+    }
+
+    var liveTimer = setInterval(updateFinderRealtimeSpaces, 5000);
+
+    var syncBtn = document.getElementById('manual-refresh-spaces-btn');
+    if (syncBtn) {
+        syncBtn.addEventListener('click', function() {
+            var icon = syncBtn.querySelector('i');
+            if (icon) icon.classList.add('bi-spin');
+            updateFinderRealtimeSpaces();
+            setTimeout(function() {
+                if (icon) icon.classList.remove('bi-spin');
+            }, 600);
+        });
+    }
 });
 </script>
 

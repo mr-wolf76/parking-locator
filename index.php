@@ -12,9 +12,9 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container py-4">
         <div class="row justify-content-center text-center">
             <div class="col-lg-9">
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-medium mb-3">
-                    <i class="bi bi-geo-alt-fill me-1"></i> Kathmandu Valley Parking Information
-                </span>
+                <div class="d-inline-flex align-items-center text-xs font-semibold text-primary text-uppercase tracking-wider mb-3">
+                    <i class="bi bi-geo-alt-fill me-1.5"></i> Kathmandu Valley Parking Information
+                </div>
                 <h1 class="display-5 fw-bold text-dark mb-3">Find Parking Near Your Destination</h1>
                 <p class="lead text-muted mb-4 mx-auto" style="max-width: 680px;">
                     Search your destination and discover nearby parking facilities with location, pricing, operating hours and directions.
@@ -62,6 +62,31 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <div class="container py-5">
+
+    <div class="card border-0 shadow-sm rounded-3 mb-5 overflow-hidden text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+        <div class="card-body p-4">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-8">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="d-inline-flex align-items-center gap-1.5 text-uppercase fw-bold text-white" style="font-size: 0.72rem; letter-spacing: 0.6px;">
+                            <span class="live-pulse-dot me-1"></span> Real-Time Monitor
+                        </span>
+                        <span class="text-white-50 small">· Live gate sensor &amp; attendant updates</span>
+                    </div>
+                    <h3 class="fw-bold mb-2 text-white">Check Live Space Availability Before You Drive</h3>
+                    <p class="text-white-50 small mb-0">
+                        View real-time vacant two-wheeler and four-wheeler spots across Kathmandu commercial hubs, updated automatically every few seconds.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="<?php echo $baseUrl; ?>/find-parking.php" class="btn btn-primary btn-sm px-4 py-2 fw-semibold">
+                        <i class="bi bi-geo-alt-fill me-1"></i> Find Parking with Live Spaces
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="text-center mb-5">
         <h2 class="fw-bold text-dark">How The System Works</h2>
         <p class="text-muted mx-auto" style="max-width: 600px;">
@@ -132,9 +157,9 @@ require_once __DIR__ . '/includes/header.php';
                                 <?php echo (int)$area['total_facilities']; ?> verified facilities
                             </div>
                         </div>
-                        <span class="badge bg-light text-secondary border">
-                            <i class="bi bi-chevron-right"></i>
-                        </span>
+                        <div class="text-secondary small">
+                            <i class="bi bi-arrow-right"></i>
+                        </div>
                     </div>
                 </a>
             </div>
@@ -145,17 +170,17 @@ require_once __DIR__ . '/includes/header.php';
         <div class="row align-items-center gy-3">
             <div class="col-lg-8">
                 <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="badge bg-secondary text-white">Project Scope & Reliability</span>
-                    <span class="text-muted small">BIM 6th Semester Summer Project</span>
+                    <span class="text-xs fw-bold text-primary text-uppercase tracking-wider">Verified Information</span>
+                    <span class="text-muted small">· Regularly Updated</span>
                 </div>
-                <h4 class="fw-bold text-dark mb-2">Data Transparency & System Notice</h4>
+                <h4 class="fw-bold text-dark mb-2">Accurate &amp; Up-to-Date Parking Data</h4>
                 <p class="text-muted small mb-0">
-                    This system provides verified facility specifications, operational hours, and fee policies. The system does not claim to track real-time empty spot availability as IoT sensor infrastructure is not deployed. Each facility record displays its last verification date.
+                    This platform provides verified parking locations, capacity, operating hours, and standard tariffs across Kathmandu. Find available spots in advance and navigate smoothly to your destination.
                 </p>
             </div>
             <div class="col-lg-4 text-lg-end">
                 <a href="<?php echo $baseUrl; ?>/about.php" class="btn btn-outline-secondary px-4 py-2" id="learn-more-link">
-                    Read Project Details
+                    Learn More About Us
                 </a>
             </div>
         </div>

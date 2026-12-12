@@ -8,6 +8,11 @@ $statusFilter = isset($_GET['status']) ? sanitizeInput($_GET['status']) : '';
 
 $facilities = getAllParkingAdmin($search, $areaFilter, $statusFilter);
 $allAreas = getParkingAreas();
+$allOps = getAllOperatorsWithFacility();
+$operatorsByFacility = [];
+foreach ($allOps as $op) {
+    $operatorsByFacility[$op['facility_id']][] = $op;
+}
 ?>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
@@ -15,7 +20,10 @@ $allAreas = getParkingAreas();
         <h1 class="h3 fw-bold text-dark mb-1">Parking Facilities</h1>
         <p class="text-muted small mb-0">Complete inventory of monitored parking locations across Kathmandu.</p>
     </div>
-    <div>
+    <div class="d-flex gap-2">
+        <a href="<?php echo adminUrl('/admin/operators.php'); ?>" class="btn btn-outline-primary btn-sm px-3">
+            <i class="bi bi-shield-lock me-1"></i> Gate Operators
+        </a>
         <a href="<?php echo adminUrl('/admin/add-parking.php'); ?>" class="btn btn-primary btn-sm px-3">
             <i class="bi bi-plus-lg me-1"></i> Add Facility
         </a>
@@ -95,7 +103,20 @@ $allAreas = getParkingAreas();
                         <td class="ps-3 text-muted small font-monospace">#<?php echo $item['id']; ?></td>
                         <td>
                             <div class="fw-semibold text-dark"><?php echo htmlspecialchars($item['name']); ?></div>
-                            <div class="text-muted small"><?php echo htmlspecialchars($item['address']); ?></div>
+                            <div class="text-muted small mb-1"><?php echo htmlspecialchars($item['address']); ?></div>
+                            <?php if (!empty($operatorsByFacility[$item['id']])): ?>
+                                <div class="small">
+                                    <span class="text-muted"><i class="bi bi-shield-check text-success me-1"></i>Gate Login:</span>
+                                    <code class="px-1.5 py-0.5 bg-light rounded text-primary font-monospace"><?php echo htmlspecialchars($operatorsByFacility[$item['id']][0]['username']); ?></code>
+                                    <span class="text-muted small ms-1">(<?php echo htmlspecialchars($operatorsByFacility[$item['id']][0]['gate_name']); ?>)</span>
+                                </div>
+                            <?php else: ?>
+                                <div class="small">
+                                    <a href="<?php echo adminUrl('/admin/edit-parking.php?id=' . $item['id']); ?>" class="text-decoration-none text-muted">
+                                        <i class="bi bi-shield-plus text-secondary me-1"></i>Provision Gate Login
+                                    </a>
+                                </div>
+                            <?php endif; ?>
                         </td>
                         <td>
                             <span class="badge bg-light text-dark border"><?php echo htmlspecialchars($item['area']); ?></span>

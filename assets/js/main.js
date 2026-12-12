@@ -1,16 +1,8 @@
-/**
- * Main JavaScript for Kathmandu Parking Locator System
- * Academic Project - BIM
- * Simple, cohesive script handling map rendering, filters, and UI helpers
- */
-
-// Global map references
 var parkingMapInstance = null;
 var parkingMarkersGroup = null;
 var destinationMarkerInstance = null;
 var markerMapById = {};
 
-// Helper function to create map pins
 function createCustomPin(color, iconClass, label) {
     var html = '<div style="background-color:' + color + ';width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 6px rgba(0,0,0,0.3);border:2px solid #ffffff;">' +
                '<div style="transform:rotate(45deg);color:#ffffff;font-size:14px;"><i class="bi ' + iconClass + '"></i></div>' +
@@ -24,7 +16,6 @@ function createCustomPin(color, iconClass, label) {
     });
 }
 
-// Initialize interactive map on Find Parking page
 function initFinderMap(destData, parkingFacilities, baseUrl) {
     var mapElement = document.getElementById('finder-map');
     if (!mapElement) return;
@@ -45,7 +36,6 @@ function initFinderMap(destData, parkingFacilities, baseUrl) {
     parkingMarkersGroup = L.featureGroup().addTo(parkingMapInstance);
     markerMapById = {};
 
-    // Mark the searched destination if coordinates exist
     if (destData && destData.latitude && destData.longitude) {
         var destIcon = createCustomPin('#dc2626', 'bi-geo-alt-fill', 'Destination');
         destinationMarkerInstance = L.marker([destData.latitude, destData.longitude], {
@@ -63,7 +53,6 @@ function initFinderMap(destData, parkingFacilities, baseUrl) {
 
     renderParkingMarkers(parkingFacilities, baseUrl);
 
-    // Zoom map to fit both destination and parking facilities
     if (destData) {
         var bounds = [];
         bounds.push([destData.latitude, destData.longitude]);
@@ -76,7 +65,6 @@ function initFinderMap(destData, parkingFacilities, baseUrl) {
     }
 }
 
-// Render or update pins for parking spots
 function renderParkingMarkers(facilities, baseUrl) {
     if (!parkingMapInstance || !parkingMarkersGroup) return;
 
@@ -99,7 +87,7 @@ function renderParkingMarkers(facilities, baseUrl) {
 
         var feeText = facility.parking_fee ? facility.parking_fee : (isFree ? 'Free' : 'Standard rates');
 
-        var popupContent = 
+        var popupContent =
             '<div class="p-1" style="min-width:210px;">' +
             '<div class="d-flex justify-content-between align-items-center mb-1">' +
                 badgeHtml +
@@ -144,7 +132,6 @@ function highlightCard(facilityId) {
     }
 }
 
-// Single facility map on parking-details.php
 function initDetailMap(lat, lng, title, address) {
     var mapEl = document.getElementById('detail-map');
     if (!mapEl) return;
@@ -169,9 +156,7 @@ function initDetailMap(lat, lng, title, address) {
     ).openPopup();
 }
 
-// Page Load Event Listeners
 document.addEventListener('DOMContentLoaded', function() {
-    // 1. Auto dismiss alerts after 5 seconds
     var alerts = document.querySelectorAll('.alert-dismissible');
     alerts.forEach(function(alert) {
         setTimeout(function() {
@@ -182,7 +167,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 5000);
     });
 
-    // 2. Home page quick destination chips click handler
     var quickChips = document.querySelectorAll('.quick-destination-chip');
     quickChips.forEach(function(chip) {
         chip.addEventListener('click', function(e) {
@@ -199,7 +183,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // 3. Admin parking photo upload preview
     var imageInput = document.getElementById('parking-image-input');
     var imagePreview = document.getElementById('image-preview');
     if (imageInput && imagePreview) {
@@ -220,7 +203,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // 4. Client-side interactive filters on find-parking.php
     var paymentFilter = document.getElementById('filter-payment');
     var vehicleFilter = document.getElementById('filter-vehicle');
     var sortFilter = document.getElementById('filter-sort');
@@ -292,7 +274,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // 5. Clicking a card focuses its pin on the map
     var cardElements = document.querySelectorAll('.parking-card');
     cardElements.forEach(function(card) {
         card.addEventListener('click', function(e) {

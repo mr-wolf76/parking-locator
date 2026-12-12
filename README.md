@@ -1,7 +1,7 @@
 # Parking Information and Locator System
 
 ### A Web-Based System for Finding Parking Facilities Near Selected Destinations in Kathmandu
-Bachelor of Information Management (BIM) Academic Project
+Urban Mobility & Parking System for Kathmandu Valley
 
 ---
 
@@ -194,8 +194,8 @@ parking-system/
 ├── index.php                 # Homepage with destination search & quick chips
 ├── find-parking.php          # Main locator with filters and interactive Leaflet map
 ├── parking-details.php       # Facility profile, specifications, and navigation
-├── areas.php                 # Kathmandu study areas overview
-├── about.php                 # Academic BIM project background and details
+├── areas.php                 # Kathmandu parking areas overview
+├── about.php                 # Project background, methodology, and details
 ├── report.php                # Discrepancy reporting form
 │
 ├── config/

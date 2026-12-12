@@ -24,9 +24,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errorMessage = 'Please enter both username and password.';
     } else {
         $db = getDbConnection();
-        $stmt = $db->prepare("SELECT * FROM admins WHERE username = ?");
-        $stmt->execute([$username]);
-        $admin = $stmt->fetch();
+        try {
+            $stmt = $db->prepare("SELECT * FROM admins WHERE username = ?");
+            $stmt->execute([$username]);
+            $admin = $stmt->fetch();
+        } catch (Throwable $e) {
+            if (handleMissingTableException($db, $e)) {
+                try {
+                    $stmt = $db->prepare("SELECT * FROM admins WHERE username = ?");
+                    $stmt->execute([$username]);
+                    $admin = $stmt->fetch();
+                } catch (Throwable $e2) {
+                    $admin = false;
+                }
+            } else {
+                $admin = false;
+            }
+        }
 
         if ($admin && password_verify($password, $admin['password'])) {
             $_SESSION['admin_logged_in'] = true;

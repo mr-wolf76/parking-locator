@@ -4,7 +4,7 @@ require_once __DIR__ . '/admin_header.php';
 
 $successMessage = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['report_id'], $_POST['status'])) {
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['report_id'], $_POST['status'])) {
     $reportId = (int)$_POST['report_id'];
     $newStatus = sanitizeInput($_POST['status']);
     if (in_array($newStatus, ['pending', 'reviewed', 'resolved'])) {

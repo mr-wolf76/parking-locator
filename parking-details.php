@@ -49,22 +49,22 @@ require_once __DIR__ . '/includes/header.php';
         <div class="col-lg-8">
             <div class="card border rounded-3 bg-white p-4 p-md-4 mb-4">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                    <div class="d-flex flex-wrap gap-2 align-items-center">
-                        <?php if ($facility['payment_type'] === 'free'): ?>
-                            <span class="badge badge-payment-free px-3 py-2 fs-7">Free Parking</span>
-                        <?php else: ?>
-                            <span class="badge badge-payment-paid px-3 py-2 fs-7">Paid Facility</span>
-                        <?php endif; ?>
-
-                        <?php if ($facility['vehicle_type'] === 'car'): ?>
-                            <span class="badge badge-vehicle px-3 py-2 fs-7"><i class="bi bi-car-front me-1"></i>Car Only</span>
-                        <?php elseif ($facility['vehicle_type'] === 'motorcycle'): ?>
-                            <span class="badge badge-vehicle px-3 py-2 fs-7"><i class="bi bi-bicycle me-1"></i>Motorcycle / Scooter</span>
-                        <?php else: ?>
-                            <span class="badge badge-vehicle px-3 py-2 fs-7"><i class="bi bi-car-front me-1"></i>Car &amp; Motorcycle</span>
-                        <?php endif; ?>
-
-                        <span class="badge bg-light text-dark border px-3 py-2 fs-7">
+                    <div class="d-flex flex-wrap gap-2 align-items-center small">
+                        <span class="fw-bold <?php echo ($facility['payment_type'] === 'free' ? 'text-success' : 'text-primary'); ?>">
+                            <?php echo ($facility['payment_type'] === 'free' ? 'Free Parking' : 'Paid Facility'); ?>
+                        </span>
+                        <span class="text-muted">·</span>
+                        <span class="text-secondary fw-medium">
+                            <?php if ($facility['vehicle_type'] === 'car'): ?>
+                                <i class="bi bi-car-front me-1"></i>Car Only
+                            <?php elseif ($facility['vehicle_type'] === 'motorcycle'): ?>
+                                <i class="bi bi-bicycle me-1"></i>Motorcycle / Scooter
+                            <?php else: ?>
+                                <i class="bi bi-car-front me-1"></i>Car &amp; Motorcycle
+                            <?php endif; ?>
+                        </span>
+                        <span class="text-muted">·</span>
+                        <span class="text-muted">
                             <i class="bi bi-geo-alt me-1"></i><?php echo htmlspecialchars($facility['area']); ?>
                         </span>
                     </div>
@@ -79,10 +79,10 @@ require_once __DIR__ . '/includes/header.php';
                     <i class="bi bi-pin-map-fill text-danger me-1"></i> <?php echo htmlspecialchars($facility['address']); ?>
                 </p>
 
-                <?php 
-                    $liveData = formatRealtimeSpacesData($facility); 
+                <?php
+                    $liveData = formatRealtimeSpacesData($facility);
                 ?>
-                <!-- Real-Time Live Space Availability Card -->
+
                 <div class="card border rounded-3 p-3 mb-4 live-space-box bg-white shadow-xs" id="detail-live-card" data-facility-id="<?php echo $facility['id']; ?>">
                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom">
                         <div class="d-flex align-items-center gap-2">
@@ -115,10 +115,10 @@ require_once __DIR__ . '/includes/header.php';
                                 <span class="fw-bold text-dark" id="detail-occupancy-pct"><?php echo $liveData['occupancy_percent']; ?>% Full</span>
                             </div>
                             <div class="progress" style="height: 10px;">
-                                <div class="progress-bar <?php echo ($liveData['status_level'] === 'full' ? 'bg-danger' : ($liveData['status_level'] === 'limited' ? 'bg-warning' : 'bg-success')); ?>" 
+                                <div class="progress-bar <?php echo ($liveData['status_level'] === 'full' ? 'bg-danger' : ($liveData['status_level'] === 'limited' ? 'bg-warning' : 'bg-success')); ?>"
                                      id="detail-occupancy-bar"
-                                     role="progressbar" 
-                                     style="width: <?php echo $liveData['occupancy_percent']; ?>%;" 
+                                     role="progressbar"
+                                     style="width: <?php echo $liveData['occupancy_percent']; ?>%;"
                                      aria-valuenow="<?php echo $liveData['occupancy_percent']; ?>" aria-valuemin="0" aria-valuemax="100">
                                 </div>
                             </div>
@@ -128,7 +128,6 @@ require_once __DIR__ . '/includes/header.php';
                         </div>
                     </div>
 
-                    <!-- Category Breakdown -->
                     <div class="row g-2 pt-2 border-top text-center">
                         <div class="col-6 col-md-4">
                             <div class="p-2 rounded bg-light border">

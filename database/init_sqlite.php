@@ -49,11 +49,97 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS parking_reports (
     FOREIGN KEY (parking_id) REFERENCES parking_facilities(id) ON DELETE CASCADE
 )");
 
+$pdo->exec("CREATE TABLE IF NOT EXISTS parking_space_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    facility_id INTEGER NOT NULL,
+    action_type TEXT NOT NULL,
+    vehicle_type TEXT NOT NULL DEFAULT 'both',
+    change_amount INTEGER NOT NULL DEFAULT 1,
+    available_before INTEGER NOT NULL,
+    available_after INTEGER NOT NULL,
+    note TEXT DEFAULT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (facility_id) REFERENCES parking_facilities(id) ON DELETE CASCADE
+)");
+
+$pdo->exec("CREATE TABLE IF NOT EXISTS facility_operators (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    facility_id INTEGER NOT NULL,
+    username TEXT NOT NULL UNIQUE,
+    password TEXT NOT NULL,
+    operator_name TEXT NOT NULL,
+    gate_name TEXT NOT NULL DEFAULT 'Main Gate',
+    contact_number TEXT DEFAULT NULL,
+    status TEXT NOT NULL DEFAULT 'active',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (facility_id) REFERENCES parking_facilities(id) ON DELETE CASCADE
+)");
+
+$pdo->exec("CREATE TABLE IF NOT EXISTS parked_vehicles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    facility_id INTEGER NOT NULL,
+    ticket_number TEXT NOT NULL,
+    vehicle_type TEXT NOT NULL DEFAULT 'car',
+    plate_number TEXT NOT NULL,
+    driver_phone TEXT DEFAULT NULL,
+    entry_time TEXT DEFAULT CURRENT_TIMESTAMP,
+    exit_time TEXT DEFAULT NULL,
+    status TEXT NOT NULL DEFAULT 'parked',
+    operator_id INTEGER DEFAULT NULL,
+    fee_charged REAL DEFAULT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (facility_id) REFERENCES parking_facilities(id) ON DELETE CASCADE
+)");
+
 // Check if admins exist
 $adminCheck = $pdo->query("SELECT COUNT(*) FROM admins")->fetchColumn();
 if ($adminCheck == 0) {
     $stmt = $pdo->prepare("INSERT INTO admins (username, password, created_at) VALUES (?, ?, datetime('now'))");
     $stmt->execute(['admin', '$2y$10$FcYWiEB53kt68JdNVVs9S.bO//nIEhqh8VvSj6oHv9rYt6AQPElcS']);
+}
+
+// Seed facility operators if empty
+$operatorCount = $pdo->query("SELECT COUNT(*) FROM facility_operators")->fetchColumn();
+if ($operatorCount == 0) {
+    $defaultHash = '$2y$10$1oHqoDWslHgtrbsT16vvHuuR2oWuKYHwHaOOOftjT.f7Fil0sgJeq'; // gate123
+    $operators = [
+        [1, 1, 'operator_chhaya', $defaultHash, 'Ramesh Thapa', 'Chhaya Barrier Gate 1', '9841000001', 'active'],
+        [2, 2, 'operator_thamel', $defaultHash, 'Bikash Shrestha', 'Thamel Entry Booth', '9841000002', 'active'],
+        [3, 3, 'operator_dharahara', $defaultHash, 'Sunil Maharjan', 'East Barrier Gate #1', '9841000003', 'active'],
+        [4, 4, 'operator_khicha', $defaultHash, 'Prakash Lama', 'Khichapokhari Stand Booth', '9841000004', 'active'],
+        [5, 5, 'operator_baneshwor', $defaultHash, 'Anil Karki', 'Baneshwor Main Gate', '9841000005', 'active'],
+        [6, 6, 'operator_eyeplex', $defaultHash, 'Dhiraj Adhikari', 'Basement Ramp Gate', '9841000006', 'active'],
+        [7, 7, 'operator_putalisadak', $defaultHash, 'Dipen Tamang', 'Putalisadak Gate', '9841000007', 'active'],
+        [8, 8, 'operator_citycenter', $defaultHash, 'Sabin Joshi', 'Multi-Story Barrier #1', '9841000008', 'active'],
+        [9, 9, 'operator_kalanki', $defaultHash, 'Nabin Pokharel', 'Kalanki Ward Attendant', '9841000009', 'active'],
+        [10, 10, 'operator_makalu', $defaultHash, 'Santosh Rai', 'Makalu Complex Gate', '9841000010', 'active'],
+        [11, 11, 'operator_labim', $defaultHash, 'Subash Shrestha', 'Labim Basement Gate #1', '9841000011', 'active'],
+        [12, 12, 'operator_mangal', $defaultHash, 'Ashok Dangol', 'Patan Heritage Booth', '9841000012', 'active'],
+        [13, 13, 'operator_bhatbhateni', $defaultHash, 'Kiran Giri', 'Bhatbhateni North Gate', '9841000013', 'active'],
+        [14, 14, 'operator_tuth', $defaultHash, 'Manoj Chaudhary', 'Emergency Visitor Barrier', '9841000014', 'active'],
+        [15, 15, 'operator_basantapur', $defaultHash, 'Raju Shakya', 'Ganga Path Stand Booth', '9841000015', 'active']
+    ];
+
+    $stmt = $pdo->prepare("INSERT INTO facility_operators (id, facility_id, username, password, operator_name, gate_name, contact_number, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))");
+    foreach ($operators as $op) {
+        $stmt->execute($op);
+    }
+}
+
+// Seed sample active parked vehicles
+$parkedCount = $pdo->query("SELECT COUNT(*) FROM parked_vehicles")->fetchColumn();
+if ($parkedCount == 0) {
+    $samples = [
+        [1, 3, 'TKT-DHA-101', 'car', 'BA 02 CHA 4492', '9841123456', date('Y-m-d H:i:s', strtotime('-45 minutes')), 'parked', 3],
+        [2, 3, 'TKT-DHA-102', 'bike', 'Pradesh 3-02-002 PA 7721', '9851098711', date('Y-m-d H:i:s', strtotime('-30 minutes')), 'parked', 3],
+        [3, 3, 'TKT-DHA-103', 'car', 'BA 01 YA 9012', null, date('Y-m-d H:i:s', strtotime('-15 minutes')), 'parked', 3],
+        [4, 1, 'TKT-CHH-201', 'car', 'BA 02 CHA 8812', '9801122334', date('Y-m-d H:i:s', strtotime('-50 minutes')), 'parked', 1],
+        [5, 11, 'TKT-LAB-301', 'car', 'BA 03 CHA 1234', '9841998877', date('Y-m-d H:i:s', strtotime('-20 minutes')), 'parked', 11]
+    ];
+    $stmt = $pdo->prepare("INSERT INTO parked_vehicles (id, facility_id, ticket_number, vehicle_type, plate_number, driver_phone, entry_time, status, operator_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))");
+    foreach ($samples as $s) {
+        $stmt->execute($s);
+    }
 }
 
 // Check existing facilities or column migration
